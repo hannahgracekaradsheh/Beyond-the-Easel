@@ -506,7 +506,7 @@ export default function Chat() {
                 <motion.div key={m.id} initial={{ opacity:0, y:10, scale:0.98 }} animate={{ opacity:1, y:0, scale:1 }}
                   className={`flex w-full ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   {m.role === "user" ? (
-                    <div className="max-w-[82%] sm:max-w-[72%] rounded-2xl rounded-tr-sm px-4 py-3 bg-secondary text-secondary-foreground shadow-sm">
+                    <div className="max-w-[82%] sm:max-w-[72%] rounded-2xl rounded-tr-sm px-4 py-3 bg-primary text-primary-foreground shadow-sm">
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">{m.text}</p>
                     </div>
                   ) : (
