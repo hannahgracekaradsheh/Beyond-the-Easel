@@ -76,35 +76,35 @@
   --radius: 0.75rem;
   
   /* Light Mode - Creative & Bright */
-  --background: 38 100% 97%;
+  --background: 340 80% 94%;
   --foreground: 220 45% 12%;
-  --border: 30 30% 82%;
+  --border: 340 30% 82%;
   --card: 0 0% 100%;
   --card-foreground: 220 45% 12%;
-  --card-border: 30 30% 82%;
+  --card-border: 340 30% 82%;
   --popover: 0 0% 100%;
   --popover-foreground: 220 45% 12%;
-  --popover-border: 30 30% 82%;
-  --primary: 25 100% 50%;
+  --popover-border: 340 30% 82%;
+  --primary: 340 80% 55%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 210 90% 50%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 38 40% 92%;
+  --secondary: 55 100% 78%;
+  --secondary-foreground: 220 45% 15%;
+  --muted: 340 30% 90%;
   --muted-foreground: 220 25% 42%;
   --accent: 280 75% 55%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --input: 38 30% 88%;
-  --ring: 25 100% 50%;
-  --sidebar: 38 50% 94%;
+  --input: 340 20% 88%;
+  --ring: 340 80% 55%;
+  --sidebar: 340 50% 92%;
   --sidebar-foreground: 220 45% 12%;
-  --sidebar-border: 30 30% 82%;
-  --sidebar-primary: 25 100% 50%;
+  --sidebar-border: 340 30% 82%;
+  --sidebar-primary: 340 80% 55%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 38 30% 88%;
+  --sidebar-accent: 340 20% 88%;
   --sidebar-accent-foreground: 220 45% 12%;
-  --sidebar-ring: 25 100% 50%;
+  --sidebar-ring: 340 80% 55%;
 }
 
 .dark {
@@ -152,9 +152,9 @@
 
 .starry-bg {
   background: 
-    radial-gradient(circle at 10% 40%, rgba(255, 140, 0, 0.18), transparent 30%),
-    radial-gradient(circle at 90% 20%, rgba(100, 60, 220, 0.15), transparent 28%),
-    radial-gradient(circle at 50% 80%, rgba(30, 130, 230, 0.12), transparent 30%);
+    radial-gradient(circle at 10% 40%, rgba(255, 100, 180, 0.22), transparent 30%),
+    radial-gradient(circle at 90% 20%, rgba(220, 60, 140, 0.15), transparent 28%),
+    radial-gradient(circle at 50% 80%, rgba(255, 180, 210, 0.18), transparent 30%);
   background-size: 200% 200%;
   animation: swirl 20s ease infinite;
 }
