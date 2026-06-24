@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useGetConfig, useSendMessage } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Paperclip, Moon, Sun, X, Palette, BookOpen, Bookmark, Trash2 } from "lucide-react";
+import { Send, Paperclip, Moon, Sun, X, Palette, BookOpen, Bookmark, Trash2, Sparkles, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useTheme } from "@/components/theme-provider";
@@ -37,7 +37,7 @@ type JournalEntry = {
 
 type PaletteId = "pink" | "lavender" | "mint" | "sky";
 
-type PaletteVars = {
+type PaletteMode = {
   background: string;
   border: string;
   input: string;
@@ -61,7 +61,8 @@ type PaletteEntry = {
   id: PaletteId;
   label: string;
   swatch: string;
-  vars: PaletteVars;
+  light: PaletteMode;
+  dark: PaletteMode;
 };
 
 const PALETTES: PaletteEntry[] = [
@@ -69,7 +70,7 @@ const PALETTES: PaletteEntry[] = [
     id: "pink",
     label: "Rose",
     swatch: "#f472b6",
-    vars: {
+    light: {
       background: "340 80% 94%",
       border: "340 30% 82%",
       input: "340 20% 88%",
@@ -88,12 +89,31 @@ const PALETTES: PaletteEntry[] = [
       swirl2: "#e879a0",
       swirl3: "#fbcfe8",
     },
+    dark: {
+      background: "340 55% 7%",
+      border: "340 35% 18%",
+      input: "340 30% 14%",
+      ring: "340 80% 60%",
+      primary: "340 80% 60%",
+      "primary-foreground": "0 0% 100%",
+      secondary: "340 40% 18%",
+      "secondary-foreground": "340 20% 85%",
+      muted: "340 35% 13%",
+      sidebar: "340 50% 6%",
+      "sidebar-border": "340 35% 18%",
+      "sidebar-primary": "340 80% 60%",
+      "sidebar-ring": "340 80% 60%",
+      "sidebar-accent": "340 30% 14%",
+      swirl1: "#be185d",
+      swirl2: "#9d174d",
+      swirl3: "#4c0519",
+    },
   },
   {
     id: "lavender",
     label: "Lavender",
     swatch: "#a78bfa",
-    vars: {
+    light: {
       background: "265 60% 94%",
       border: "265 25% 82%",
       input: "265 20% 88%",
@@ -112,12 +132,31 @@ const PALETTES: PaletteEntry[] = [
       swirl2: "#7c3aed",
       swirl3: "#ddd6fe",
     },
+    dark: {
+      background: "265 55% 6%",
+      border: "265 35% 17%",
+      input: "265 30% 13%",
+      ring: "265 75% 65%",
+      primary: "265 75% 65%",
+      "primary-foreground": "0 0% 100%",
+      secondary: "265 35% 17%",
+      "secondary-foreground": "265 20% 85%",
+      muted: "265 35% 12%",
+      sidebar: "265 50% 5%",
+      "sidebar-border": "265 35% 17%",
+      "sidebar-primary": "265 75% 65%",
+      "sidebar-ring": "265 75% 65%",
+      "sidebar-accent": "265 30% 13%",
+      swirl1: "#6d28d9",
+      swirl2: "#4c1d95",
+      swirl3: "#2e1065",
+    },
   },
   {
     id: "mint",
     label: "Mint",
     swatch: "#34d399",
-    vars: {
+    light: {
       background: "158 55% 92%",
       border: "158 25% 80%",
       input: "158 20% 87%",
@@ -136,12 +175,31 @@ const PALETTES: PaletteEntry[] = [
       swirl2: "#059669",
       swirl3: "#a7f3d0",
     },
+    dark: {
+      background: "158 50% 5%",
+      border: "158 35% 15%",
+      input: "158 30% 11%",
+      ring: "158 70% 45%",
+      primary: "158 70% 45%",
+      "primary-foreground": "0 0% 100%",
+      secondary: "158 35% 14%",
+      "secondary-foreground": "158 20% 80%",
+      muted: "158 35% 10%",
+      sidebar: "158 50% 4%",
+      "sidebar-border": "158 35% 15%",
+      "sidebar-primary": "158 70% 45%",
+      "sidebar-ring": "158 70% 45%",
+      "sidebar-accent": "158 30% 11%",
+      swirl1: "#065f46",
+      swirl2: "#064e3b",
+      swirl3: "#022c22",
+    },
   },
   {
     id: "sky",
     label: "Sky",
     swatch: "#38bdf8",
-    vars: {
+    light: {
       background: "200 80% 93%",
       border: "200 30% 80%",
       input: "200 20% 87%",
@@ -160,20 +218,63 @@ const PALETTES: PaletteEntry[] = [
       swirl2: "#0ea5e9",
       swirl3: "#bae6fd",
     },
+    dark: {
+      background: "210 70% 5%",
+      border: "210 40% 15%",
+      input: "210 35% 11%",
+      ring: "200 85% 50%",
+      primary: "200 85% 50%",
+      "primary-foreground": "0 0% 100%",
+      secondary: "210 40% 13%",
+      "secondary-foreground": "200 20% 80%",
+      muted: "210 40% 10%",
+      sidebar: "210 65% 4%",
+      "sidebar-border": "210 40% 15%",
+      "sidebar-primary": "200 85% 50%",
+      "sidebar-ring": "200 85% 50%",
+      "sidebar-accent": "210 35% 11%",
+      swirl1: "#0c4a6e",
+      swirl2: "#082f49",
+      swirl3: "#0a1628",
+    },
   },
 ];
 
-function applyPalette(palette: PaletteEntry) {
+const CSS_VARS = [
+  "background", "border", "input", "ring", "primary", "primary-foreground",
+  "secondary", "secondary-foreground", "muted", "sidebar", "sidebar-border",
+  "sidebar-primary", "sidebar-ring", "sidebar-accent",
+] as const;
+
+function applyPalette(palette: PaletteEntry, isDark: boolean) {
   const root = document.documentElement;
-  const { vars } = palette;
-  const keys = [
-    "background", "border", "input", "ring", "primary", "primary-foreground",
-    "secondary", "secondary-foreground", "muted", "sidebar", "sidebar-border",
-    "sidebar-primary", "sidebar-ring", "sidebar-accent",
-  ] as const;
-  keys.forEach(k => root.style.setProperty(`--${k}`, vars[k]));
-  root.style.setProperty("--card-border", vars.border);
-  root.style.setProperty("--popover-border", vars.border);
+  const mode = isDark ? palette.dark : palette.light;
+  CSS_VARS.forEach(k => root.style.setProperty(`--${k}`, mode[k]));
+  root.style.setProperty("--card-border", mode.border);
+  root.style.setProperty("--popover-border", mode.border);
+}
+
+const DAILY_CHALLENGES = [
+  "Paint a self-portrait using only 3 colors — no more, no less. Start right now.",
+  "Sketch something mundane in your home as if Van Gogh himself were painting it.",
+  "Draw a landscape entirely from memory — do not look at a reference.",
+  "Create a piece inspired by a sound you heard today.",
+  "Make a portrait of someone you admire using only geometric shapes.",
+  "Paint the same subject twice — once realistically, once abstractly.",
+  "Sketch 10 hands in 10 minutes. Go.",
+  "Create a composition using only circles and lines.",
+  "Draw the view outside your nearest window as an impressionist painting.",
+  "Make a piece that expresses how you feel right now, without using any faces.",
+  "Choose a master artwork and reinterpret it in your own style.",
+  "Sketch a scene from your earliest childhood memory.",
+  "Create a still life arrangement from 3 objects in the room, then paint it.",
+  "Draw something that made you smile this week.",
+  "Create a landscape using only shades of one color.",
+];
+
+function getDailyChallenge() {
+  const day = Math.floor(Date.now() / 86400000);
+  return DAILY_CHALLENGES[day % DAILY_CHALLENGES.length];
 }
 
 const STARTER_PROMPTS = [
@@ -191,11 +292,12 @@ const INITIAL_BADGES: BadgeItem[] = [
 ];
 
 function loadJournal(): JournalEntry[] {
-  try {
-    return JSON.parse(localStorage.getItem("art-teacher-journal") ?? "[]");
-  } catch {
-    return [];
-  }
+  try { return JSON.parse(localStorage.getItem("art-teacher-journal") ?? "[]"); }
+  catch { return []; }
+}
+
+function challengeDismissedToday() {
+  return sessionStorage.getItem("challenge-dismissed") === "true";
 }
 
 export default function Chat() {
@@ -212,6 +314,7 @@ export default function Chat() {
   const [showPalettePicker, setShowPalettePicker] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
   const [journal, setJournal] = useState<JournalEntry[]>(loadJournal);
+  const [showChallenge, setShowChallenge] = useState(!challengeDismissedToday());
   const [activePaletteId, setActivePaletteId] = useState<PaletteId>(() => {
     return (localStorage.getItem("art-teacher-palette") as PaletteId) ?? "pink";
   });
@@ -222,12 +325,16 @@ export default function Chat() {
   const { data: config } = useGetConfig();
   const sendMessage = useSendMessage();
 
+  const isDark = theme === "dark";
   const activePalette = PALETTES.find(p => p.id === activePaletteId) ?? PALETTES[0];
+  const activeSwirlColors = isDark ? activePalette.dark : activePalette.light;
+  const dailyChallenge = getDailyChallenge();
 
+  // Apply palette whenever palette or theme changes
   useEffect(() => {
-    applyPalette(activePalette);
+    applyPalette(activePalette, isDark);
     localStorage.setItem("art-teacher-palette", activePaletteId);
-  }, [activePaletteId]);
+  }, [activePaletteId, isDark]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -265,6 +372,16 @@ export default function Chat() {
 
   const showBadgeToast = (badge: BadgeItem) => {
     toast({ title: "Badge Earned!", description: `${badge.icon} ${badge.name}` });
+  };
+
+  const dismissChallenge = () => {
+    sessionStorage.setItem("challenge-dismissed", "true");
+    setShowChallenge(false);
+  };
+
+  const acceptChallenge = () => {
+    dismissChallenge();
+    handleSend(`I accept today's challenge: "${dailyChallenge}" — help me get started!`);
   };
 
   const saveToJournal = (text: string) => {
@@ -329,20 +446,20 @@ export default function Chat() {
   const stripCitations = (text: string) => text.replace(/【\d+†source】/g, "");
 
   return (
-    <div className="flex h-[100dvh] w-full relative overflow-hidden bg-background">
+    <div className="flex h-[100dvh] w-full relative overflow-hidden bg-background transition-colors duration-500">
 
       {/* Animated swirl background */}
       <SwirlBackground
-        color1={activePalette.vars.swirl1}
-        color2={activePalette.vars.swirl2}
-        color3={activePalette.vars.swirl3}
+        color1={activeSwirlColors.swirl1}
+        color2={activeSwirlColors.swirl2}
+        color3={activeSwirlColors.swirl3}
       />
 
       {/* Main column */}
       <div className="relative flex flex-col flex-1 min-w-0 z-10">
 
         {/* Header */}
-        <header className="flex-none p-4 flex items-center justify-between border-b border-border/50 bg-background/70 backdrop-blur-md">
+        <header className="flex-none p-4 flex items-center justify-between border-b border-border/50 bg-background/70 backdrop-blur-md transition-colors duration-500">
           <div>
             <h1 className="text-2xl font-bold font-serif text-primary tracking-tight">Beyond the Easel</h1>
             <p className="text-sm text-muted-foreground">
@@ -400,18 +517,49 @@ export default function Chat() {
 
             {/* Dark mode toggle */}
             <Button variant="ghost" size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={() => setTheme(isDark ? "light" : "dark")}
               data-testid="button-theme-toggle">
-              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </Button>
           </div>
         </header>
+
+        {/* Daily Challenge Banner */}
+        <AnimatePresence>
+          {showChallenge && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="overflow-hidden"
+            >
+              <div className="flex items-center gap-3 px-4 py-3 bg-primary/10 border-b border-primary/20 backdrop-blur-sm">
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wide mr-2">Today's Challenge</span>
+                  <span className="text-sm text-foreground">{dailyChallenge}</span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button size="sm" onClick={acceptChallenge} data-testid="button-accept-challenge"
+                    className="h-7 text-xs gap-1 rounded-lg">
+                    Accept <ChevronRight className="h-3 w-3" />
+                  </Button>
+                  <button onClick={dismissChallenge} data-testid="button-skip-challenge"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1">
+                    Skip
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Chat area */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="max-w-3xl mx-auto flex flex-col gap-6">
             {messages.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center space-y-6">
+              <div className="flex flex-col items-center justify-center py-16 text-center space-y-6">
                 <motion.div
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -432,7 +580,7 @@ export default function Chat() {
                     creativity has no limits, ask away! Choose a prompt or dive right in.
                   </p>
                 </motion.div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 w-full">
                   {STARTER_PROMPTS.map((prompt, i) => (
                     <motion.button
                       initial={{ opacity: 0, y: 10 }}
@@ -532,7 +680,7 @@ export default function Chat() {
         </AnimatePresence>
 
         {/* Input area */}
-        <div className="flex-none p-4 bg-background/70 backdrop-blur-md border-t border-border">
+        <div className="flex-none p-4 bg-background/70 backdrop-blur-md border-t border-border transition-colors duration-500">
           <div className="max-w-3xl mx-auto">
             {file && (
               <div className="flex items-center gap-2 mb-2 px-3 py-1.5 bg-muted rounded-full w-fit">
@@ -582,7 +730,7 @@ export default function Chat() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 260 }}
-            className="relative z-20 flex flex-col w-full max-w-xs border-l border-border bg-background/90 backdrop-blur-lg shadow-2xl"
+            className="relative z-20 flex flex-col w-full max-w-xs border-l border-border bg-background/90 backdrop-blur-lg shadow-2xl transition-colors duration-500"
             data-testid="panel-journal"
           >
             <div className="flex items-center justify-between p-4 border-b border-border">
@@ -590,40 +738,29 @@ export default function Chat() {
                 <BookOpen className="h-4 w-4 text-primary" />
                 <h2 className="font-semibold text-sm">My Artwork Journal</h2>
               </div>
-              <button onClick={() => setShowJournal(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors">
+              <button onClick={() => setShowJournal(false)} className="text-muted-foreground hover:text-foreground transition-colors">
                 <X className="h-4 w-4" />
               </button>
             </div>
-
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {journal.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-center gap-2">
                   <Bookmark className="h-8 w-8 text-muted-foreground/40" />
                   <p className="text-xs text-muted-foreground">
-                    No entries yet. Click "Save to journal" on any Van Gogh response to collect ideas here.
+                    No entries yet. Click "Save to journal" on any response to collect ideas here.
                   </p>
                 </div>
               ) : (
                 journal.map(entry => (
-                  <motion.div
-                    key={entry.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
+                  <motion.div key={entry.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                     className="bg-card border border-border rounded-xl p-3 shadow-sm group"
                     data-testid={`journal-entry-${entry.id}`}
                   >
-                    <p className="text-xs text-foreground leading-relaxed line-clamp-5">
-                      {entry.text}
-                    </p>
+                    <p className="text-xs text-foreground leading-relaxed line-clamp-5">{entry.text}</p>
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-border/50">
                       <span className="text-[10px] text-muted-foreground">{entry.savedAt}</span>
-                      <button
-                        onClick={() => removeFromJournal(entry.id)}
-                        data-testid={`button-delete-journal-${entry.id}`}
-                        className="text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
-                        title="Remove entry"
-                      >
+                      <button onClick={() => removeFromJournal(entry.id)} data-testid={`button-delete-journal-${entry.id}`}
+                        className="text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100" title="Remove entry">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -631,7 +768,6 @@ export default function Chat() {
                 ))
               )}
             </div>
-
             <div className="p-4 border-t border-border">
               <p className="text-[10px] text-muted-foreground text-center">
                 {journal.length} saved {journal.length === 1 ? "entry" : "entries"} · stored locally
