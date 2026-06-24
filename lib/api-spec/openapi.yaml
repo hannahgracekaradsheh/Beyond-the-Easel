@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: Chat operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /chat:
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send a chat message to Van Gogh AI tutor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /upload:
+    post:
+      operationId: uploadFile
+      tags: [chat]
+      summary: Upload a file to attach to a conversation
+      responses:
+        "200":
+          description: File uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileUploadResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /config:
+    get:
+      operationId: getConfig
+      tags: [chat]
+      summary: Get assistant configuration
+      responses:
+        "200":
+          description: Assistant config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantConfig"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +89,63 @@ components:
           type: string
       required:
         - status
-
+    ChatMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: The user's message text
+        previousResponseId:
+          type: ["string", "null"]
+          description: ID of the previous response for conversation chaining
+        fileId:
+          type: ["string", "null"]
+          description: OpenAI file ID of an uploaded document to attach
+    ChatResponse:
+      type: object
+      required: [text, responseId, citations]
+      properties:
+        text:
+          type: string
+          description: The assistant's response text
+        responseId:
+          type: string
+          description: ID to use as previousResponseId in next turn
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Citation"
+        joke:
+          type: ["string", "null"]
+          description: Optional Van Gogh joke (appears every few messages)
+    Citation:
+      type: object
+      required: [filename, index]
+      properties:
+        filename:
+          type: string
+        index:
+          type: integer
+    FileUploadResponse:
+      type: object
+      required: [fileId, filename]
+      properties:
+        fileId:
+          type: string
+        filename:
+          type: string
+    AssistantConfig:
+      type: object
+      required: [assistantName, model]
+      properties:
+        assistantName:
+          type: string
+        model:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Art Teacher"
+version = "1.0.0"
+id = "artifacts/art-teacher"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19252
+
+[services.development]
+run = "pnpm --filter @workspace/art-teacher run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/art-teacher", "run", "build" ]
+publicDir = "artifacts/art-teacher/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19252"
+BASE_PATH = "/"
