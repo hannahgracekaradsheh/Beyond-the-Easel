@@ -75,36 +75,36 @@
   --app-font-mono: Menlo, monospace;
   --radius: 0.75rem;
   
-  /* Light Mode - Warm & Painterly */
-  --background: 45 40% 96%;
-  --foreground: 230 40% 15%;
-  --border: 45 20% 85%;
+  /* Light Mode - Creative & Bright */
+  --background: 38 100% 97%;
+  --foreground: 220 45% 12%;
+  --border: 30 30% 82%;
   --card: 0 0% 100%;
-  --card-foreground: 230 40% 15%;
-  --card-border: 45 20% 85%;
+  --card-foreground: 220 45% 12%;
+  --card-border: 30 30% 82%;
   --popover: 0 0% 100%;
-  --popover-foreground: 230 40% 15%;
-  --popover-border: 45 20% 85%;
-  --primary: 40 90% 45%;
+  --popover-foreground: 220 45% 12%;
+  --popover-border: 30 30% 82%;
+  --primary: 25 100% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 215 80% 45%;
+  --secondary: 210 90% 50%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 45 20% 90%;
-  --muted-foreground: 230 20% 40%;
-  --accent: 260 60% 55%;
+  --muted: 38 40% 92%;
+  --muted-foreground: 220 25% 42%;
+  --accent: 280 75% 55%;
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --input: 45 20% 85%;
-  --ring: 40 90% 45%;
-  --sidebar: 45 30% 92%;
-  --sidebar-foreground: 230 40% 15%;
-  --sidebar-border: 45 20% 85%;
-  --sidebar-primary: 40 90% 45%;
+  --input: 38 30% 88%;
+  --ring: 25 100% 50%;
+  --sidebar: 38 50% 94%;
+  --sidebar-foreground: 220 45% 12%;
+  --sidebar-border: 30 30% 82%;
+  --sidebar-primary: 25 100% 50%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 45 20% 85%;
-  --sidebar-accent-foreground: 230 40% 15%;
-  --sidebar-ring: 40 90% 45%;
+  --sidebar-accent: 38 30% 88%;
+  --sidebar-accent-foreground: 220 45% 12%;
+  --sidebar-ring: 25 100% 50%;
 }
 
 .dark {
@@ -152,14 +152,16 @@
 
 .starry-bg {
   background: 
-    radial-gradient(circle at 15% 50%, rgba(40, 100, 200, 0.15), transparent 25%),
-    radial-gradient(circle at 85% 30%, rgba(200, 150, 40, 0.15), transparent 25%);
+    radial-gradient(circle at 10% 40%, rgba(255, 140, 0, 0.18), transparent 30%),
+    radial-gradient(circle at 90% 20%, rgba(100, 60, 220, 0.15), transparent 28%),
+    radial-gradient(circle at 50% 80%, rgba(30, 130, 230, 0.12), transparent 30%);
   background-size: 200% 200%;
   animation: swirl 20s ease infinite;
 }
 .dark .starry-bg {
   background: 
     radial-gradient(circle at 15% 50%, rgba(40, 100, 200, 0.25), transparent 25%),
-    radial-gradient(circle at 85% 30%, rgba(200, 150, 40, 0.2), transparent 25%);
+    radial-gradient(circle at 85% 30%, rgba(200, 150, 40, 0.2), transparent 25%),
+    radial-gradient(circle at 50% 80%, rgba(130, 60, 200, 0.15), transparent 25%);
   background-size: 200% 200%;
 }

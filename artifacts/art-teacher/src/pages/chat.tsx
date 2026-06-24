@@ -185,8 +185,8 @@ export default function Chat() {
       {/* Header */}
       <header className="flex-none p-4 flex items-center justify-between border-b border-border/50 bg-background/80 backdrop-blur-md z-10">
         <div>
-          <h1 className="text-2xl font-bold font-serif text-primary tracking-tight">Art Teacher</h1>
-          <p className="text-sm text-muted-foreground">with {config?.assistantName || "Van Gogh AI"} — creativity has no limits</p>
+          <h1 className="text-2xl font-bold font-serif text-primary tracking-tight">Beyond the Easel</h1>
+          <p className="text-sm text-muted-foreground">with {config?.assistantName || "Van Gogh AI"} — creativity has no limits, ask away!</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="hidden sm:flex items-center gap-2 mr-4">
@@ -220,8 +220,8 @@ export default function Chat() {
                  animate={{ y: 0, opacity: 1 }}
                  transition={{ delay: 0.3 }}
               >
-                <h2 className="text-3xl font-serif mb-2 text-foreground">Welcome to the Studio</h2>
-                <p className="text-muted-foreground max-w-md">I am your tough-love AI art teacher. Ready to paint? Choose a prompt or ask me anything.</p>
+                <h2 className="text-3xl font-serif mb-2 text-foreground">Beyond the Easel</h2>
+                <p className="text-muted-foreground max-w-md">creativity has no limits, ask away! Choose a prompt or dive right in.</p>
               </motion.div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 w-full">
