@@ -37,8 +37,10 @@ const vanGoghJokes = [
   "How does Van Gogh answer the phone? 'Yellow!'",
 ];
 
-let messageCount: { [sessionId: string]: number } = {};
 let globalMessageCount = 0;
+
+const GUEST_MESSAGE_LIMIT = 5;
+const GUEST_COOKIE = "guest_msg_count";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
@@ -66,6 +68,24 @@ router.post("/chat", async (req, res): Promise<void> => {
   if (!message || typeof message !== "string") {
     res.status(400).json({ error: "message is required" });
     return;
+  }
+
+  const isAuthenticated = req.isAuthenticated();
+
+  if (!isAuthenticated) {
+    const rawCount = parseInt(req.cookies?.[GUEST_COOKIE] ?? "0", 10);
+    const guestCount = isNaN(rawCount) ? 0 : rawCount;
+    if (guestCount >= GUEST_MESSAGE_LIMIT) {
+      res.status(429).json({ error: "Guest message limit reached. Sign in to keep learning!", guestMessagesUsed: guestCount, guestMessageLimit: GUEST_MESSAGE_LIMIT });
+      return;
+    }
+    const newCount = guestCount + 1;
+    res.cookie(GUEST_COOKIE, String(newCount), {
+      httpOnly: false,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
   }
 
   try {
@@ -165,11 +185,16 @@ router.post("/chat", async (req, res): Promise<void> => {
       }
     }
 
+    const rawCount = parseInt(req.cookies?.[GUEST_COOKIE] ?? "0", 10);
+    const guestMessagesUsed = isAuthenticated ? null : (isNaN(rawCount) ? 1 : rawCount);
+
     res.json({
       text: response.output_text,
       responseId: response.id,
       citations,
       joke,
+      guestMessagesUsed: isAuthenticated ? null : guestMessagesUsed,
+      guestMessageLimit: isAuthenticated ? null : GUEST_MESSAGE_LIMIT,
     });
   } catch (err) {
     req.log.error({ err }, "Chat request failed");

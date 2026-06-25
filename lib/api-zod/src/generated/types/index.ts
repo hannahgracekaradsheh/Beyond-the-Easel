@@ -6,10 +6,23 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './artworkItem';
+export * from './artworkList';
 export * from './assistantConfig';
+export * from './authUser';
+export * from './authUserEnvelope';
+export * from './beginBrowserLoginParams';
 export * from './chatMessageInput';
 export * from './chatResponse';
 export * from './citation';
+export * from './conversationDetail';
+export * from './conversationList';
+export * from './conversationSummary';
+export * from './createConversationInput';
+export * from './deleteResult';
 export * from './errorResponse';
 export * from './fileUploadResponse';
 export * from './healthStatus';
+export * from './saveArtworkInput';
+export * from './savedMessage';
+export * from './saveMessageInput';

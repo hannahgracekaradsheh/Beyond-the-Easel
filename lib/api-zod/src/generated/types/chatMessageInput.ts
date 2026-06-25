@@ -7,21 +7,11 @@
  */
 
 export interface ChatMessageInput {
-  /** The user's message text */
   message: string;
-  /**
-     * ID of the previous response for conversation chaining
-     * @nullable
-     */
+  /** @nullable */
   previousResponseId?: string | null;
-  /**
-     * OpenAI file ID of an uploaded document to attach
-     * @nullable
-     */
+  /** @nullable */
   fileId?: string | null;
-  /**
-     * Base64 data URL of an artwork image to analyze (e.g. data:image/jpeg;base64,...)
-     * @nullable
-     */
+  /** @nullable */
   imageBase64?: string | null;
 }

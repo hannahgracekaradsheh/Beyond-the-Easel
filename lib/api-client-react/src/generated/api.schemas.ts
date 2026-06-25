@@ -10,22 +10,12 @@ export interface HealthStatus {
 }
 
 export interface ChatMessageInput {
-  /** The user's message text */
   message: string;
-  /**
-     * ID of the previous response for conversation chaining
-     * @nullable
-     */
+  /** @nullable */
   previousResponseId?: string | null;
-  /**
-     * OpenAI file ID of an uploaded document to attach
-     * @nullable
-     */
+  /** @nullable */
   fileId?: string | null;
-  /**
-     * Base64 data URL of an artwork image to analyze (e.g. data:image/jpeg;base64,...)
-     * @nullable
-     */
+  /** @nullable */
   imageBase64?: string | null;
 }
 
@@ -35,16 +25,15 @@ export interface Citation {
 }
 
 export interface ChatResponse {
-  /** The assistant's response text */
   text: string;
-  /** ID to use as previousResponseId in next turn */
   responseId: string;
   citations: Citation[];
-  /**
-     * Optional Van Gogh joke (appears every few messages)
-     * @nullable
-     */
+  /** @nullable */
   joke?: string | null;
+  /** @nullable */
+  guestMessagesUsed?: number | null;
+  /** @nullable */
+  guestMessageLimit?: number | null;
 }
 
 export interface FileUploadResponse {
@@ -60,4 +49,84 @@ export interface AssistantConfig {
 export interface ErrorResponse {
   error: string;
 }
+
+export interface AuthUser {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  /** @nullable */
+  profileImageUrl: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConversationList {
+  conversations: ConversationSummary[];
+}
+
+export interface SavedMessage {
+  id: string;
+  conversationId: string;
+  role: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface ConversationDetail {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: SavedMessage[];
+}
+
+export interface CreateConversationInput {
+  title: string;
+}
+
+export interface SaveMessageInput {
+  role: string;
+  text: string;
+  /** @nullable */
+  previousResponseId?: string | null;
+}
+
+export interface DeleteResult {
+  success: boolean;
+}
+
+export interface ArtworkItem {
+  id: string;
+  imageBase64: string;
+  /** @nullable */
+  note?: string | null;
+  submittedAt: string;
+}
+
+export interface ArtworkList {
+  artworks: ArtworkItem[];
+}
+
+export interface SaveArtworkInput {
+  imageBase64: string;
+  /** @nullable */
+  note?: string | null;
+}
+
+export type BeginBrowserLoginParams = {
+returnTo?: string;
+};
 

@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -21,20 +20,22 @@ export const HealthCheckResponse = zod.object({
  * @summary Send a chat message to Van Gogh AI tutor
  */
 export const SendMessageBody = zod.object({
-  "message": zod.string().describe('The user\'s message text'),
-  "previousResponseId": zod.string().nullish().describe('ID of the previous response for conversation chaining'),
-  "fileId": zod.string().nullish().describe('OpenAI file ID of an uploaded document to attach'),
-  "imageBase64": zod.string().nullish().describe('Base64 data URL of an artwork image to analyze (e.g. data:image\/jpeg;base64,...)')
+  "message": zod.string(),
+  "previousResponseId": zod.string().nullish(),
+  "fileId": zod.string().nullish(),
+  "imageBase64": zod.string().nullish()
 })
 
 export const SendMessageResponse = zod.object({
-  "text": zod.string().describe('The assistant\'s response text'),
-  "responseId": zod.string().describe('ID to use as previousResponseId in next turn'),
+  "text": zod.string(),
+  "responseId": zod.string(),
   "citations": zod.array(zod.object({
   "filename": zod.string(),
   "index": zod.number()
 })),
-  "joke": zod.string().nullish().describe('Optional Van Gogh joke (appears every few messages)')
+  "joke": zod.string().nullish(),
+  "guestMessagesUsed": zod.number().nullish(),
+  "guestMessageLimit": zod.number().nullish()
 })
 
 
@@ -53,6 +54,148 @@ export const UploadFileResponse = zod.object({
 export const GetConfigResponse = zod.object({
   "assistantName": zod.string(),
   "model": zod.string()
+})
+
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentAuthUserResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "profileImageUrl": zod.string().nullable()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Start the browser OIDC login flow
+ */
+export const BeginBrowserLoginQueryParams = zod.object({
+  "returnTo": zod.coerce.string().optional()
+})
+
+
+/**
+ * @summary List conversations for the authenticated user
+ */
+export const ListConversationsResponse = zod.object({
+  "conversations": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Create a new conversation
+ */
+export const CreateConversationBody = zod.object({
+  "title": zod.string()
+})
+
+export const CreateConversationResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "conversationId": zod.string(),
+  "role": zod.string(),
+  "text": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Get a conversation with its messages
+ */
+export const GetConversationParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetConversationResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "conversationId": zod.string(),
+  "role": zod.string(),
+  "text": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Delete a conversation
+ */
+export const DeleteConversationParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteConversationResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Save a message to a conversation
+ */
+export const SaveMessageParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SaveMessageBody = zod.object({
+  "role": zod.string(),
+  "text": zod.string(),
+  "previousResponseId": zod.string().nullish()
+})
+
+export const SaveMessageResponse = zod.object({
+  "id": zod.string(),
+  "conversationId": zod.string(),
+  "role": zod.string(),
+  "text": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List saved artworks for the authenticated user
+ */
+export const ListArtworksResponse = zod.object({
+  "artworks": zod.array(zod.object({
+  "id": zod.string(),
+  "imageBase64": zod.string(),
+  "note": zod.string().nullish(),
+  "submittedAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Save an artwork to the gallery
+ */
+export const SaveArtworkBody = zod.object({
+  "imageBase64": zod.string(),
+  "note": zod.string().nullish()
+})
+
+export const SaveArtworkResponse = zod.object({
+  "id": zod.string(),
+  "imageBase64": zod.string(),
+  "note": zod.string().nullish(),
+  "submittedAt": zod.string()
 })
 
 

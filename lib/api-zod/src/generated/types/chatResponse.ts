@@ -8,14 +8,13 @@
 import type { Citation } from './citation';
 
 export interface ChatResponse {
-  /** The assistant's response text */
   text: string;
-  /** ID to use as previousResponseId in next turn */
   responseId: string;
   citations: Citation[];
-  /**
-     * Optional Van Gogh joke (appears every few messages)
-     * @nullable
-     */
+  /** @nullable */
   joke?: string | null;
+  /** @nullable */
+  guestMessagesUsed?: number | null;
+  /** @nullable */
+  guestMessageLimit?: number | null;
 }
