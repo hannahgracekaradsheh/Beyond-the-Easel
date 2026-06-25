@@ -22,6 +22,11 @@ export interface ChatMessageInput {
      * @nullable
      */
   fileId?: string | null;
+  /**
+     * Base64 data URL of an artwork image to analyze (e.g. data:image/jpeg;base64,...)
+     * @nullable
+     */
+  imageBase64?: string | null;
 }
 
 export interface Citation {

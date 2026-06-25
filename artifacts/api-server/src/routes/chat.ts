@@ -56,10 +56,11 @@ router.get("/config", async (req, res): Promise<void> => {
 });
 
 router.post("/chat", async (req, res): Promise<void> => {
-  const { message, previousResponseId, fileId } = req.body as {
+  const { message, previousResponseId, fileId, imageBase64 } = req.body as {
     message: string;
     previousResponseId?: string | null;
     fileId?: string | null;
+    imageBase64?: string | null;
   };
 
   if (!message || typeof message !== "string") {
@@ -77,15 +78,29 @@ router.post("/chat", async (req, res): Promise<void> => {
       ? vanGoghJokes[Math.floor(Math.random() * vanGoghJokes.length)]
       : null;
 
+    type ContentPart =
+      | { type: "input_text"; text: string }
+      | { type: "input_image"; image_url: string };
+
     type MessageInput = {
       role: "user";
-      content: string | Array<{ type: "text"; text: string }>;
+      content: string | ContentPart[];
       attachments?: Array<{ file_id: string; tools: Array<{ type: string }> }>;
     };
 
+    let content: string | ContentPart[];
+    if (imageBase64) {
+      content = [
+        { type: "input_image", image_url: imageBase64 },
+        { type: "input_text", text: message },
+      ];
+    } else {
+      content = message;
+    }
+
     const inputMessage: MessageInput = {
       role: "user",
-      content: message,
+      content,
     };
 
     if (fileId) {
@@ -101,12 +116,14 @@ router.post("/chat", async (req, res): Promise<void> => {
       model: cfg.model,
       instructions: cfg.assistant_instructions,
       input: [inputMessage],
-      tools: [
-        {
-          type: "file_search",
-          vector_store_ids: [cfg.vector_store_id],
-        },
-      ],
+      ...(imageBase64 ? {} : {
+        tools: [
+          {
+            type: "file_search",
+            vector_store_ids: [cfg.vector_store_id],
+          },
+        ],
+      }),
     };
 
     if (previousResponseId) {

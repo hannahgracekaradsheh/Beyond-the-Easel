@@ -23,7 +23,8 @@ export const HealthCheckResponse = zod.object({
 export const SendMessageBody = zod.object({
   "message": zod.string().describe('The user\'s message text'),
   "previousResponseId": zod.string().nullish().describe('ID of the previous response for conversation chaining'),
-  "fileId": zod.string().nullish().describe('OpenAI file ID of an uploaded document to attach')
+  "fileId": zod.string().nullish().describe('OpenAI file ID of an uploaded document to attach'),
+  "imageBase64": zod.string().nullish().describe('Base64 data URL of an artwork image to analyze (e.g. data:image\/jpeg;base64,...)')
 })
 
 export const SendMessageResponse = zod.object({

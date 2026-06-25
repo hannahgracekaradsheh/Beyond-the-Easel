@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useGetConfig, useSendMessage } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Paperclip, Moon, Sun, X, Palette,
   BookOpen, Bookmark, Trash2, Sparkles, ChevronRight, Flame, ArrowRight,
+  ImagePlus, UploadCloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -64,6 +65,7 @@ function CrescentMoonIcon({ className }: { className?: string }) {
 type Message = {
   id: string; role: "user" | "assistant";
   text: string; citations?: { filename: string; index: number }[];
+  imageBase64?: string;
 };
 type BadgeItem = { id: string; icon: string; name: string; earned: boolean };
 type JournalEntry = { id: string; text: string; savedAt: string };
@@ -292,6 +294,9 @@ export default function Chat() {
   const [file, setFile] = useState<File | null>(null);
   const [fileId, setFileId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageName, setImageName] = useState<string>("");
+  const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [previousResponseId, setPreviousResponseId] = useState<string | null>(null);
   const [joke, setJoke] = useState<string | null>(null);
   const [badges, setBadges] = useState<BadgeItem[]>(INITIAL_BADGES);
@@ -360,17 +365,27 @@ export default function Chat() {
     finally { setIsUploading(false); }
   };
 
-  const handleSend = (text: string) => {
-    if (!text.trim() && !file) return;
+  const handleImageFile = useCallback((f: File) => {
+    if (!f.type.startsWith("image/")) { toast({ title: "Please upload an image file", variant: "destructive" }); return; }
+    setImageName(f.name);
+    const reader = new FileReader();
+    reader.onload = (ev) => { if (ev.target?.result) setImageBase64(ev.target.result as string); };
+    reader.readAsDataURL(f);
+  }, [toast]);
+
+  const handleSend = (text: string, overrideImageBase64?: string) => {
+    const img = overrideImageBase64 ?? imageBase64;
+    if (!text.trim() && !file && !img) return;
+    const finalText = text.trim() || "Here is my artwork — please give me your thoughts!";
     const uid = Math.random().toString(36).substring(7);
-    setMessages(prev => [...prev, { id: uid, role: "user", text }]);
+    setMessages(prev => [...prev, { id: uid, role: "user", text: finalText, imageBase64: img ?? undefined }]);
     setInput("");
-    sendMessage.mutate({ data: { message: text, previousResponseId, fileId } }, {
+    sendMessage.mutate({ data: { message: finalText, previousResponseId, fileId, imageBase64: img ?? null } }, {
       onSuccess: (data) => {
         setMessages(prev => [...prev, { id: data.responseId, role: "assistant", text: data.text, citations: data.citations }]);
         setPreviousResponseId(data.responseId);
         if (data.joke) { setJoke(data.joke); setTimeout(() => setJoke(null), 8000); }
-        setFile(null); setFileId(null);
+        setFile(null); setFileId(null); setImageBase64(null); setImageName("");
       },
       onError: () => toast({ title: "Error sending message", variant: "destructive" }),
     });
@@ -489,9 +504,47 @@ export default function Chat() {
                   )}
                 </AnimatePresence>
 
+                {/* Artwork drop zone */}
+                <motion.div initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.45 }}
+                  className="w-full max-w-lg"
+                  onDragOver={(e) => { e.preventDefault(); setIsDraggingImage(true); }}
+                  onDragLeave={() => setIsDraggingImage(false)}
+                  onDrop={(e) => { e.preventDefault(); setIsDraggingImage(false); const f = e.dataTransfer.files[0]; if (f) handleImageFile(f); }}>
+                  {imageBase64 ? (
+                    <div className="relative rounded-2xl overflow-hidden border-2 border-primary shadow-lg">
+                      <img src={imageBase64} alt="Your artwork" className="w-full max-h-64 object-contain bg-muted" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-4 gap-2">
+                        <p className="text-white text-xs font-medium truncate">{imageName}</p>
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => handleSend("")}
+                            className="flex-1 gap-1.5 text-xs h-8 rounded-lg shadow-md">
+                            <Send className="h-3.5 w-3.5" /> Get Van Gogh's Feedback
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => { setImageBase64(null); setImageName(""); }}
+                            className="h-8 w-8 p-0 rounded-lg bg-white/10 border-white/30 text-white hover:bg-white/20">
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <label htmlFor="artwork-upload" className={`flex flex-col items-center justify-center gap-3 w-full border-2 border-dashed rounded-2xl py-8 px-6 cursor-pointer transition-all ${isDraggingImage ? "border-primary bg-primary/10 scale-[1.02]" : "border-border/60 bg-card/40 hover:border-primary/50 hover:bg-card/70"}`}>
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${isDraggingImage ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary"}`}>
+                        <UploadCloud className="h-6 w-6" />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-semibold text-foreground">Share Your Artwork</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Drop an image or click to browse — Van Gogh will review it</p>
+                      </div>
+                      <input id="artwork-upload" type="file" accept="image/*" className="hidden"
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); e.target.value = ""; }} />
+                    </label>
+                  )}
+                </motion.div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                   {STARTER_PROMPTS.map((prompt, i) => (
-                    <motion.button key={prompt} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.5 + i*0.1 }}
+                    <motion.button key={prompt} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.55 + i*0.1 }}
                       onClick={() => handleSend(prompt)} data-testid={`button-starter-prompt-${i}`}
                       className="p-3 text-sm text-left border border-border/50 rounded-xl bg-card/60 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all shadow-sm backdrop-blur-sm">
                       {prompt}
@@ -506,8 +559,11 @@ export default function Chat() {
                 <motion.div key={m.id} initial={{ opacity:0, y:10, scale:0.98 }} animate={{ opacity:1, y:0, scale:1 }}
                   className={`flex w-full ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                   {m.role === "user" ? (
-                    <div className="max-w-[82%] sm:max-w-[72%] rounded-2xl rounded-tr-sm px-4 py-3 bg-primary text-primary-foreground shadow-sm">
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">{m.text}</p>
+                    <div className="max-w-[82%] sm:max-w-[72%] rounded-2xl rounded-tr-sm overflow-hidden bg-primary text-primary-foreground shadow-sm">
+                      {m.imageBase64 && (
+                        <img src={m.imageBase64} alt="Shared artwork" className="w-full max-h-52 object-contain bg-black/20" />
+                      )}
+                      {m.text && <p className="text-sm leading-relaxed whitespace-pre-wrap px-4 py-3">{m.text}</p>}
                     </div>
                   ) : (
                     <div className="max-w-[88%] sm:max-w-[80%] rounded-2xl rounded-tl-sm bg-card/85 backdrop-blur-sm border border-border shadow-md">
@@ -584,28 +640,46 @@ export default function Chat() {
         {/* ── Input ── */}
         <div className="flex-none p-4 bg-background/70 backdrop-blur-md border-t border-border transition-colors duration-500">
           <div className="max-w-3xl mx-auto">
-            {file && (
-              <div className="flex items-center gap-2 mb-2 px-3 py-1.5 bg-muted rounded-full w-fit">
-                <Paperclip className="h-3 w-3 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground truncate max-w-[200px]">{file.name}</span>
-                <button onClick={() => { setFile(null); setFileId(null); }} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
-              </div>
-            )}
+            {/* Attachment chips */}
+            <div className="flex flex-wrap gap-2 mb-2">
+              {file && (
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-full">
+                  <Paperclip className="h-3 w-3 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground truncate max-w-[180px]">{file.name}</span>
+                  <button onClick={() => { setFile(null); setFileId(null); }} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
+                </div>
+              )}
+              {imageBase64 && (
+                <div className="flex items-center gap-2 px-2 py-1 bg-primary/10 border border-primary/30 rounded-full">
+                  <img src={imageBase64} alt="" className="h-5 w-5 rounded object-cover" />
+                  <span className="text-xs text-primary font-medium truncate max-w-[150px]">{imageName}</span>
+                  <button onClick={() => { setImageBase64(null); setImageName(""); }} className="text-primary/60 hover:text-destructive"><X className="h-3 w-3" /></button>
+                </div>
+              )}
+            </div>
             <div className="flex gap-2 items-end">
               <div className="relative flex-1 bg-card/80 backdrop-blur-sm border border-border rounded-xl shadow-sm focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all">
                 <Textarea value={input} onChange={e => setInput(e.target.value)}
                   onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(input); } }}
-                  placeholder="Ask Vincent..." data-testid="input-message"
-                  className="min-h-[52px] max-h-[200px] resize-none border-0 focus-visible:ring-0 rounded-xl bg-transparent py-3 pl-4 pr-12 text-sm"
+                  placeholder={imageBase64 ? "Add a note about your artwork, or send as-is…" : "Ask Vincent..."}
+                  data-testid="input-message"
+                  className="min-h-[52px] max-h-[200px] resize-none border-0 focus-visible:ring-0 rounded-xl bg-transparent py-3 pl-4 pr-24 text-sm"
                   disabled={sendMessage.isPending} />
-                <div className="absolute right-2 bottom-2">
+                <div className="absolute right-2 bottom-2 flex items-center gap-1">
+                  {/* Image upload button */}
+                  <input type="file" id="image-upload-bar" className="hidden" accept="image/*" disabled={sendMessage.isPending}
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); e.target.value = ""; }} />
+                  <label htmlFor="image-upload-bar" className={`p-2 flex items-center justify-center rounded-lg cursor-pointer transition-colors ${imageBase64 ? "text-primary" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`} title="Share artwork">
+                    <ImagePlus className="h-4 w-4" />
+                  </label>
+                  {/* Doc upload button */}
                   <input type="file" id="file-upload" className="hidden" accept=".pdf,.txt,.docx" onChange={handleFileUpload} disabled={isUploading || sendMessage.isPending} />
-                  <label htmlFor="file-upload" className={`p-2 flex items-center justify-center rounded-lg cursor-pointer transition-colors ${isUploading ? "opacity-50" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`}>
+                  <label htmlFor="file-upload" className={`p-2 flex items-center justify-center rounded-lg cursor-pointer transition-colors ${isUploading ? "opacity-50" : "hover:bg-muted text-muted-foreground hover:text-foreground"}`} title="Attach document">
                     <Paperclip className="h-4 w-4" />
                   </label>
                 </div>
               </div>
-              <Button onClick={() => handleSend(input)} disabled={(!input.trim() && !file) || sendMessage.isPending || isUploading}
+              <Button onClick={() => handleSend(input)} disabled={(!input.trim() && !file && !imageBase64) || sendMessage.isPending || isUploading}
                 size="icon" data-testid="button-send" className="h-[52px] w-[52px] rounded-xl shrink-0 shadow-md shadow-primary/20">
                 <Send className="h-5 w-5" />
               </Button>

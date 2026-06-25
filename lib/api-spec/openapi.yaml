@@ -102,6 +102,9 @@ components:
         fileId:
           type: ["string", "null"]
           description: OpenAI file ID of an uploaded document to attach
+        imageBase64:
+          type: ["string", "null"]
+          description: Base64 data URL of an artwork image to analyze (e.g. data:image/jpeg;base64,...)
     ChatResponse:
       type: object
       required: [text, responseId, citations]
