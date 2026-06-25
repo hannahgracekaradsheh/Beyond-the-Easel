@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Paperclip, Moon, Sun, X, Palette,
   BookOpen, Bookmark, Trash2, Sparkles, ChevronRight, Flame, ArrowRight,
-  ImagePlus, UploadCloud,
+  ImagePlus, UploadCloud, ChevronLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -303,6 +303,7 @@ export default function Chat() {
   const [showPalettePicker, setShowPalettePicker] = useState(false);
   const [showJournal, setShowJournal] = useState(false);
   const [journal, setJournal] = useState<JournalEntry[]>(loadJournal);
+  const [showArtworkTab, setShowArtworkTab] = useState(false);
   const [showChallenge, setShowChallenge] = useState(!challengeDismissedToday());
   const [showStyleCard, setShowStyleCard] = useState(!styleOfWeekDismissed());
   const [streakDates, setStreakDates] = useState<string[]>(loadStreakDates);
@@ -504,44 +505,6 @@ export default function Chat() {
                   )}
                 </AnimatePresence>
 
-                {/* Artwork drop zone */}
-                <motion.div initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.45 }}
-                  className="w-full max-w-lg"
-                  onDragOver={(e) => { e.preventDefault(); setIsDraggingImage(true); }}
-                  onDragLeave={() => setIsDraggingImage(false)}
-                  onDrop={(e) => { e.preventDefault(); setIsDraggingImage(false); const f = e.dataTransfer.files[0]; if (f) handleImageFile(f); }}>
-                  {imageBase64 ? (
-                    <div className="relative rounded-2xl overflow-hidden border-2 border-primary shadow-lg">
-                      <img src={imageBase64} alt="Your artwork" className="w-full max-h-64 object-contain bg-muted" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-4 gap-2">
-                        <p className="text-white text-xs font-medium truncate">{imageName}</p>
-                        <div className="flex gap-2">
-                          <Button size="sm" onClick={() => handleSend("")}
-                            className="flex-1 gap-1.5 text-xs h-8 rounded-lg shadow-md">
-                            <Send className="h-3.5 w-3.5" /> Get Van Gogh's Feedback
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => { setImageBase64(null); setImageName(""); }}
-                            className="h-8 w-8 p-0 rounded-lg bg-white/10 border-white/30 text-white hover:bg-white/20">
-                            <X className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <label htmlFor="artwork-upload" className={`flex flex-col items-center justify-center gap-3 w-full border-2 border-dashed rounded-2xl py-8 px-6 cursor-pointer transition-all ${isDraggingImage ? "border-primary bg-primary/10 scale-[1.02]" : "border-border/60 bg-card/40 hover:border-primary/50 hover:bg-card/70"}`}>
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${isDraggingImage ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary"}`}>
-                        <UploadCloud className="h-6 w-6" />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm font-semibold text-foreground">Share Your Artwork</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">Drop an image or click to browse — Van Gogh will review it</p>
-                      </div>
-                      <input id="artwork-upload" type="file" accept="image/*" className="hidden"
-                        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); e.target.value = ""; }} />
-                    </label>
-                  )}
-                </motion.div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                   {STARTER_PROMPTS.map((prompt, i) => (
                     <motion.button key={prompt} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.55 + i*0.1 }}
@@ -686,6 +649,74 @@ export default function Chat() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* ── Artwork Side Tab ── */}
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 z-30 flex items-stretch">
+        <AnimatePresence>
+          {showArtworkTab && (
+            <motion.div initial={{ width:0, opacity:0 }} animate={{ width:288, opacity:1 }} exit={{ width:0, opacity:0 }}
+              transition={{ type:"spring", damping:28, stiffness:260 }}
+              className="flex flex-col overflow-hidden bg-background/95 backdrop-blur-lg border-r border-t border-b border-border shadow-2xl rounded-r-2xl"
+              style={{ height:"auto", maxHeight:"80vh" }}
+              onDragOver={(e) => { e.preventDefault(); setIsDraggingImage(true); }}
+              onDragLeave={() => setIsDraggingImage(false)}
+              onDrop={(e) => { e.preventDefault(); setIsDraggingImage(false); const f = e.dataTransfer.files[0]; if (f) handleImageFile(f); }}>
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+                <div className="flex items-center gap-2">
+                  <UploadCloud className="h-4 w-4 text-primary" />
+                  <span className="font-semibold text-sm">Share Artwork</span>
+                </div>
+                <button onClick={() => setShowArtworkTab(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="p-4 overflow-y-auto">
+                {imageBase64 ? (
+                  <div className="flex flex-col gap-3">
+                    <div className="relative rounded-xl overflow-hidden border-2 border-primary shadow-md">
+                      <img src={imageBase64} alt="Your artwork" className="w-full max-h-48 object-contain bg-muted" />
+                      <button onClick={() => { setImageBase64(null); setImageName(""); }}
+                        className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70 transition-colors">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <p className="text-xs text-muted-foreground truncate font-medium">{imageName}</p>
+                    <Button size="sm" onClick={() => { setShowArtworkTab(false); handleSend(""); }}
+                      className="w-full gap-1.5 text-xs rounded-lg">
+                      <Send className="h-3.5 w-3.5" /> Get Van Gogh's Feedback
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground text-center">Or type a note below before sending</p>
+                  </div>
+                ) : (
+                  <label htmlFor="artwork-upload-tab"
+                    className={`flex flex-col items-center justify-center gap-3 border-2 border-dashed rounded-xl py-8 px-4 cursor-pointer transition-all ${isDraggingImage ? "border-primary bg-primary/10 scale-[1.01]" : "border-border/60 bg-card/40 hover:border-primary/50 hover:bg-card/60"}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${isDraggingImage ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary"}`}>
+                      <UploadCloud className="h-5 w-5" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-sm font-semibold text-foreground">Drop your artwork</p>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">or click to browse<br />Van Gogh will critique it</p>
+                    </div>
+                    <input id="artwork-upload-tab" type="file" accept="image/*" className="hidden"
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageFile(f); e.target.value = ""; }} />
+                  </label>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* The pull tab handle */}
+        <button onClick={() => setShowArtworkTab(v => !v)}
+          className={`flex flex-col items-center justify-center gap-1.5 w-8 py-5 rounded-r-xl border-y border-r border-border shadow-lg transition-all duration-200 ${showArtworkTab ? "bg-primary text-primary-foreground border-primary" : "bg-background/90 backdrop-blur-sm hover:bg-primary/10 text-muted-foreground hover:text-primary"}`}
+          title="Share artwork">
+          <ImagePlus className="h-4 w-4" />
+          <span className="text-[9px] font-semibold tracking-wide" style={{ writingMode:"vertical-rl", textOrientation:"mixed", transform:"rotate(180deg)" }}>
+            ARTWORK
+          </span>
+          {showArtworkTab ? <ChevronLeft className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        </button>
       </div>
 
       {/* ── Journal Panel ── */}
